@@ -1031,6 +1031,12 @@
     stroke-width: 1.5;
   }
 
+  .hd-nas > .hd-box {
+    fill: var(--color-ok-bg);
+    stroke: var(--color-ok);
+    stroke-width: 1.5;
+  }
+
   .hd-group > .hd-box,
   .hd-pill > .hd-box {
     fill: var(--color-bg-raised);
