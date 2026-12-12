@@ -1037,10 +1037,6 @@
     stroke: var(--color-line);
   }
 
-  .hd-nas > .hd-box {
-    stroke-dasharray: 6 5;
-  }
-
   .hd-note > .hd-box {
     fill: transparent;
     stroke: var(--color-line);
