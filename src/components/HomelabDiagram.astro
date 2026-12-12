@@ -72,7 +72,7 @@ const full: Drawing[] = [
         w: 520,
         h: 76,
         title: "NAS",
-        lines: ["Storage, migration in progress"],
+        lines: ["2 × 12 TB IronWolf · RAID 1"],
       },
       {
         kind: "container",
@@ -154,7 +154,7 @@ const full: Drawing[] = [
         w: 290,
         h: 62,
         title: "NAS",
-        lines: ["Storage, migration in progress"],
+        lines: ["2 × 12 TB IronWolf · RAID 1"],
       },
       {
         kind: "container",
@@ -232,7 +232,7 @@ const compact: Drawing[] = [
     boxes: [
       { kind: "node", x: 2, y: 56, w: 96, h: 46, title: "Internet" },
       { kind: "node", x: 130, y: 56, w: 124, h: 46, title: "Fiber router" },
-      { kind: "nas", x: 130, y: 132, w: 124, h: 40, title: "NAS" },
+      { kind: "nas", x: 130, y: 132, w: 124, h: 40, title: "NAS · RAID 1" },
       {
         kind: "container",
         x: 300,
@@ -273,7 +273,7 @@ const compact: Drawing[] = [
     boxes: [
       { kind: "node", x: 4, y: 4, w: 130, h: 44, title: "Internet" },
       { kind: "node", x: 180, y: 4, w: 136, h: 44, title: "Fiber router" },
-      { kind: "nas", x: 4, y: 72, w: 130, h: 40, title: "NAS" },
+      { kind: "nas", x: 4, y: 72, w: 130, h: 40, title: "NAS · RAID 1" },
       {
         kind: "container",
         x: 4,
@@ -315,8 +315,8 @@ const drawings = variant === "compact" ? compact : full;
 const title = "Homelab1 architecture";
 const desc =
   variant === "compact"
-    ? "Internet to a fiber router. The router links to a NAS at 10G and to Homelab1 at 2.5G. Homelab1 runs Docker stacks for media, monitoring, an Ops bot and a Control Room dashboard."
-    : "Internet to a fiber router. The router links at 10G to a NAS for storage, with migration in progress, and at 2.5G to Homelab1, a Mac mini running Docker. Its stacks: Media with Plex and Jellyfin; Monitoring with Uptime Kuma, Prometheus and Grafana; an Ops bot that sends Discord alerts for disk and health; and a LAN-only Control Room dashboard. Remote access is Tailscale only, with no open ports. Alerts flow from Uptime Kuma and healthchecks.io to Discord.";
+    ? "Internet to a fiber router. The router links at 10G to a NAS with two 12 TB drives in RAID 1 and and at 2.5G to Homelab1. Homelab1 runs Docker stacks for media, monitoring, an Ops bot and a Control Room dashboard."
+    : "Internet to a fiber router. The router links at 10G to a NAS with two 12 TB Seagate IronWolf drives in RAID 1, and at 2.5G to Homelab1, a Mac mini running Docker. Its stacks: Media with Plex and Jellyfin; Monitoring with Uptime Kuma, Prometheus and Grafana; an Ops bot that sends Discord alerts for disk and health; and a LAN-only Control Room dashboard. Remote access is Tailscale only, with no open ports. Alerts flow from Uptime Kuma and healthchecks.io to Discord.";
 
 const centered = (k: Kind) => k === "node" || k === "pill" || k === "nas";
 ---
