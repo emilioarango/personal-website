@@ -1075,6 +1075,18 @@
     fill: var(--color-accent);
   }
 
+  .hd-wire--nas {
+    stroke: var(--color-ok);
+  }
+
+  .hd-arrowhead--nas {
+    fill: var(--color-ok);
+  }
+
+  .hd .hd-speed--nas {
+    fill: var(--color-ok);
+  }
+
   /* ---------- /homelab ---------- */
   .homelab-figure {
     margin: 0;
