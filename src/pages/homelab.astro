@@ -21,7 +21,14 @@ const STATUS_PILL = {
   planned: "",
 } as const;
 
-const STAT_ICONS = ["box", "activity", "archive", "heart", "clock"] as const;
+const STAT_ICONS = [
+  "box",
+  "activity",
+  "server",
+  "archive",
+  "heart",
+  "clock",
+] as const;
 ---
 
 <Layout title={HOMELAB_META.title} description={HOMELAB_META.description}>
@@ -33,7 +40,7 @@ const STAT_ICONS = ["box", "activity", "archive", "heart", "clock"] as const;
           <h1>{HOMELAB_HERO.title}</h1>
           <p class="banner-line">{HOMELAB_HERO.subtitle}</p>
         </div>
-        <ul class="tile-grid tile-grid--five" aria-label="At a glance">
+        <ul class="tile-grid tile-grid--six" aria-label="At a glance">
           {
             HOMELAB_STATS.map((stat, i) => (
               <li class="card tile">
