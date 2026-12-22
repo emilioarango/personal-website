@@ -595,13 +595,6 @@
     color: var(--color-accent-text);
   }
 
-  .tile-status {
-    margin-left: auto;
-    color: var(--color-ok);
-    font-size: 0.8rem;
-    font-weight: 600;
-  }
-
   .tile-value {
     margin-top: 0.3rem;
     color: var(--color-ink);

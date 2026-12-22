@@ -7,7 +7,7 @@ import {
   HOMELAB_DECISIONS,
   HOMELAB_FOOTER_LINE,
   HOMELAB_HERO,
-  HOMELAB_INCIDENT,
+  HOMELAB_INCIDENTS,
   HOMELAB_META,
   HOMELAB_ROADMAP,
   HOMELAB_STACK,
@@ -46,9 +46,6 @@ const STAT_ICONS = [
               <li class="card tile">
                 <p class="tile-label">
                   <Icon name={STAT_ICONS[i % STAT_ICONS.length]} />
-                  <span class="tile-status">
-                    <span aria-hidden="true">✓</span> OK
-                  </span>
                 </p>
                 <p
                   class={
@@ -133,28 +130,33 @@ const STAT_ICONS = [
       </div>
     </section>
 
-    <section class="section" aria-labelledby="homelab-incident">
-      <div class="wrap">
-        <div class="card panel homelab-incident">
-          <div class="panel-head">
-            <h2 id="homelab-incident">
-              <span class="pill pill--warn">Incident</span>
-              {HOMELAB_INCIDENT.title}
-            </h2>
+    {
+      HOMELAB_INCIDENTS.map((incident) => (
+        <section
+          class="section"
+          aria-labelledby={`homelab-incident-${incident.id}`}
+        >
+          <div class="wrap">
+            <div class="card panel homelab-incident">
+              <div class="panel-head">
+                <h2 id={`homelab-incident-${incident.id}`}>
+                  <span class="pill pill--warn">Incident</span>
+                  {incident.title}
+                </h2>
+              </div>
+              <dl>
+                {incident.fields.map((f) => (
+                  <div>
+                    <dt>{f.label}</dt>
+                    <dd>{f.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
-          <dl>
-            {
-              HOMELAB_INCIDENT.fields.map((f) => (
-                <div>
-                  <dt>{f.label}</dt>
-                  <dd>{f.text}</dd>
-                </div>
-              ))
-            }
-          </dl>
-        </div>
-      </div>
-    </section>
+        </section>
+      ))
+    }
 
     <section class="section" aria-labelledby="homelab-roadmap">
       <div class="wrap">

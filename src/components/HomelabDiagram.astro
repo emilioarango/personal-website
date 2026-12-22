@@ -47,14 +47,14 @@ const notes = (x: number, y: number, w: number): Box => ({
   x,
   y,
   w,
-  h: 128,
+  h: 140,
   title: "Notes",
   lines: [
-    "Remote access is Tailscale only,",
-    "with no open ports.",
+    "Remote admin is Tailscale only. Plex is",
+    "the one service opened to the internet.",
     "",
-    "Alerts: Uptime Kuma + healthchecks.io",
-    "→ Discord.",
+    "Alerts: Uptime Kuma, healthchecks.io",
+    "and the ops bot → Discord.",
   ],
 });
 
@@ -63,6 +63,15 @@ const full: Drawing[] = [
     layout: "wide",
     viewBox: "0 0 960 440",
     boxes: [
+      {
+        kind: "node",
+        x: 20,
+        y: 20,
+        w: 320,
+        h: 76,
+        title: "UPS",
+        lines: ["Powers the router, NAS and mini"],
+      },
       { kind: "node", x: 20, y: 180, w: 120, h: 56, title: "Internet" },
       { kind: "node", x: 190, y: 180, w: 150, h: 56, title: "Fiber router" },
       {
@@ -108,7 +117,7 @@ const full: Drawing[] = [
         w: 236,
         h: 108,
         title: "Ops bot",
-        lines: ["Discord alerts for", "disk and health"],
+        lines: ["Discord alerts for", "disk, RAID and UPS"],
       },
       {
         kind: "group",
@@ -119,7 +128,7 @@ const full: Drawing[] = [
         title: "Control Room dashboard",
         lines: ["LAN-only"],
       },
-      notes(20, 292, 360),
+      notes(20, 280, 340),
     ],
     links: [
       { d: "M140 208 H184", arrow: true },
@@ -134,16 +143,25 @@ const full: Drawing[] = [
       {
         d: "M380 208 V274 H414",
         arrow: true,
-        label: "2.5G",
+        label: "1G",
         lx: 388,
         ly: 250,
+        anchor: "start",
+      },
+      {
+        d: "M680 96 V122",
+        dashed: true,
+        arrow: true,
+        label: "Media library",
+        lx: 692,
+        ly: 116,
         anchor: "start",
       },
     ],
   },
   {
     layout: "tall",
-    viewBox: "0 0 360 744",
+    viewBox: "0 0 360 836",
     boxes: [
       { kind: "node", x: 110, y: 8, w: 140, h: 46, title: "Internet" },
       { kind: "node", x: 100, y: 84, w: 160, h: 46, title: "Fiber router" },
@@ -190,7 +208,7 @@ const full: Drawing[] = [
         w: 312,
         h: 62,
         title: "Ops bot",
-        lines: ["Discord alerts for disk and health"],
+        lines: ["Discord alerts for disk, RAID and UPS"],
       },
       {
         kind: "group",
@@ -201,7 +219,16 @@ const full: Drawing[] = [
         title: "Control Room dashboard",
         lines: ["LAN-only"],
       },
-      notes(10, 608, 340),
+      {
+        kind: "node",
+        x: 10,
+        y: 608,
+        w: 340,
+        h: 62,
+        title: "UPS",
+        lines: ["Powers the router, NAS and mini"],
+      },
+      notes(10, 686, 340),
     ],
     links: [
       { d: "M180 54 V78", arrow: true },
@@ -216,10 +243,19 @@ const full: Drawing[] = [
       {
         d: "M260 107 H330 V264",
         arrow: true,
-        label: "2.5G",
-        lx: 322,
-        ly: 200,
+        label: "1G",
+        lx: 324,
+        ly: 160,
         anchor: "end",
+      },
+      {
+        d: "M150 238 V264",
+        dashed: true,
+        arrow: true,
+        label: "Media library",
+        lx: 162,
+        ly: 258,
+        anchor: "start",
       },
     ],
   },
@@ -260,7 +296,7 @@ const compact: Drawing[] = [
       {
         d: "M254 79 H294",
         arrow: true,
-        label: "2.5G",
+        label: "1G",
         lx: 274,
         ly: 70,
         anchor: "middle",
@@ -301,7 +337,7 @@ const compact: Drawing[] = [
       {
         d: "M286 48 V122",
         arrow: true,
-        label: "2.5G",
+        label: "1G",
         lx: 280,
         ly: 92,
         anchor: "end",
@@ -315,8 +351,8 @@ const drawings = variant === "compact" ? compact : full;
 const title = "Homelab1 architecture";
 const desc =
   variant === "compact"
-    ? "Internet to a fiber router. The router links at 10G to a NAS with two 12 TB drives in RAID 1 and and at 2.5G to Homelab1. Homelab1 runs Docker stacks for media, monitoring, an Ops bot and a Control Room dashboard."
-    : "Internet to a fiber router. The router links at 10G to a NAS with two 12 TB Seagate IronWolf drives in RAID 1, and at 2.5G to Homelab1, a Mac mini running Docker. Its stacks: Media with Plex and Jellyfin; Monitoring with Uptime Kuma, Prometheus and Grafana; an Ops bot that sends Discord alerts for disk and health; and a LAN-only Control Room dashboard. Remote access is Tailscale only, with no open ports. Alerts flow from Uptime Kuma and healthchecks.io to Discord.";
+    ? "Internet to a fiber router. The router links at 10G to a NAS with two 12 TB drives in RAID 1 and at 1G to Homelab1. Homelab1 runs Docker stacks for media, monitoring, an Ops bot and a Control Room dashboard."
+    : "Internet to a fiber router. The router links at 10G to a NAS with two 12 TB Seagate IronWolf drives in RAID 1, and at 1G to Homelab1, a Mac mini running Docker that reads its media library from the NAS. A UPS powers the router, the NAS and the mini. Its stacks: Media with Plex and Jellyfin; Monitoring with Uptime Kuma, Prometheus and Grafana; an Ops bot that sends Discord alerts for disk, RAID and UPS; and a LAN-only Control Room dashboard. Remote admin is Tailscale only; Plex is the one service opened to the internet. Alerts flow from Uptime Kuma, healthchecks.io and the ops bot to Discord.";
 
 const centered = (k: Kind) => k === "node" || k === "pill" || k === "nas";
 ---
