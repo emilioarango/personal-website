@@ -28,6 +28,7 @@ export interface IncidentField {
 }
 
 export interface Incident {
+  id: string;
   title: string;
   fields: IncidentField[];
 }
@@ -63,11 +64,7 @@ export const HOMELAB_STATS: HomelabStat[] = [
 
 export const HOMELAB_ARCHITECTURE = {
   caption:
-    "Internet to fiber router; a 10G link to the NAS (two 12 TB IronWolf drives in RAID 1) and a 2.5G link to the Homelab1 Mac mini running Docker.",
-  notes: [
-    "Remote access is Tailscale only, with no open ports.",
-    "Alerts: Uptime Kuma + healthchecks.io → Discord.",
-  ],
+    "Internet to fiber router; a 10G link to the NAS (two 12 TB IronWolf drives in RAID 1) and a 1G link to the Homelab1 Mac mini running Docker, which reads its media library from the NAS. A UPS powers the router, the NAS and the mini.",
 };
 
 export const HOMELAB_STACK: StackRow[] = [
@@ -93,13 +90,18 @@ export const HOMELAB_STACK: StackRow[] = [
   },
   {
     layer: "Alerting",
-    tool: "Discord + healthchecks.io",
-    why: "Alerts reach me in a channel I actually watch",
+    tool: "Discord bot + healthchecks.io",
+    why: "Container, disk, RAID and UPS alerts reach me in a channel I actually watch",
+  },
+  {
+    layer: "Power",
+    tool: "CyberPower UPS",
+    why: "Rides out short drops; the NAS and the mini shut themselves down in a longer one",
   },
   {
     layer: "Access",
     tool: "Tailscale",
-    why: "Remote admin without exposing anything to the internet",
+    why: "Remote admin stays off the public internet; Plex streaming is the one deliberate exception",
   },
   {
     layer: "Config",
@@ -118,6 +120,10 @@ export const HOMELAB_DECISIONS: Decision[] = [
     body: "Every 5 minutes a cron job pings an external service, but only if local monitoring answers. If the box, the network or the monitor dies, I get paged from outside. A watchdog running on the box it watches can't report its own death.",
   },
   {
+    title: "One door, opened on purpose.",
+    body: "Remote admin stays on Tailscale. Plex is the only service I made reachable from the internet, because remote streaming needed a direct connection. It requires a signed-in account, mine has two-factor authentication, and Plex can read the library but not change it. I re-tested from outside afterwards: Plex answered, and every other port I tested was closed. Tradeoff: I now have to keep Plex patched promptly.",
+  },
+  {
     title: "Monitors tiered by impact.",
     body: "Every check is tagged critical, standard or family-facing, so I know what's actually urgent when something goes red.",
   },
@@ -131,35 +137,64 @@ export const HOMELAB_DECISIONS: Decision[] = [
   },
   {
     title: "Built to recover unattended.",
-    body: "Auto-restart after power failure plus container restart policies. A planned reboot to test it brought the full stack back in about 2 minutes, with no hands on it.",
+    body: "Container restart policies brought the full stack back in about 2 minutes after a planned reboot, with no hands on it. A real power drop was less kind: it lasted a couple of seconds, and the mini stayed off until I pressed the button. Auto-restart alone wasn't enough, so I added a daily scheduled power-on, then a UPS.",
+  },
+  {
+    title: "Power loss is a sequence.",
+    body: "The UPS reports to the NAS, and the mini checks it every 15 seconds. After 4 minutes on battery the mini schedules its own power-on and shuts down cleanly; the NAS follows at 5. It's deployed and armed, but I haven't tested it in a real outage yet.",
   },
   {
     title: "Secrets out of the repo.",
-    body: "Credentials live in .env files that are never committed.",
+    body: "Credentials live in .env files, outside the repo.",
   },
 ];
 
-export const HOMELAB_INCIDENT: Incident = {
-  title: "The DNS outage",
-  fields: [
-    {
-      label: "What happened",
-      text: "An update to my Pi-hole (network DNS) broke resolution for the whole house.",
-    },
-    {
-      label: "Impact",
-      text: "Total network outage; recovering meant removing it and resetting network settings.",
-    },
-    {
-      label: "Root cause",
-      text: "A single point of failure. Every device depended on one DNS box, with no fallback.",
-    },
-    {
-      label: "What I changed",
-      text: "The redesign keeps DNS isolated from the rest of the lab, puts a fallback resolver in place, and was written and reviewed as a plan before anything was deployed.",
-    },
-  ],
-};
+export const HOMELAB_INCIDENTS: Incident[] = [
+  {
+    id: "dns",
+    title: "The DNS outage",
+    fields: [
+      {
+        label: "What happened",
+        text: "An update to my Pi-hole (network DNS) broke resolution for the whole house.",
+      },
+      {
+        label: "Impact",
+        text: "Total network outage; recovering meant removing it and resetting network settings.",
+      },
+      {
+        label: "Root cause",
+        text: "A single point of failure. Every device depended on one DNS box, with no fallback.",
+      },
+      {
+        label: "What I changed",
+        text: "The redesign keeps DNS isolated from the rest of the lab, puts a fallback resolver in place, and was written and reviewed as a plan before anything was deployed.",
+      },
+    ],
+  },
+  {
+    id: "plex-database",
+    title: "The database that broke twice",
+    fields: [
+      {
+        label: "What happened",
+        text: "Plex's library database corrupted during a scan. I restored a known-good copy, and it corrupted again about a minute after the first writes.",
+      },
+      {
+        label: "Impact",
+        text: "An evening of a broken Plex library. The media files and every other service were unaffected.",
+      },
+      {
+        label: "Root cause",
+        text: "Suspected, not confirmed: SQLite's write-ahead log on a folder shared between macOS and Docker's VM. Reading the live database from the host may have contributed to the first failure.",
+      },
+      {
+        label: "What I changed",
+        text: "Plex's config now lives on a native Docker volume, and the backup job was reworked to match. Live databases are no longer opened from the host. The restored copy passed its integrity check.",
+      },
+    ],
+  },
+];
 
 export const HOMELAB_ROADMAP: RoadmapItem[] = [
   {
@@ -174,11 +209,14 @@ export const HOMELAB_ROADMAP: RoadmapItem[] = [
   },
   {
     name: "NAS migration",
-    detail:
-      "Move the media library to the NAS; decide where the containers run",
-    status: "in-progress",
+    detail: "Media library on the NAS; containers stay on the mini",
+    status: "done",
   },
-  { name: "UPS + graceful shutdown", status: "planned" },
+  {
+    name: "UPS + graceful shutdown",
+    detail: "Deployed and armed; not yet tested in a real outage",
+    status: "done",
+  },
   { name: "Isolated Pi-hole with failover DNS", status: "planned" },
   { name: "Mini rack", status: "planned" },
   { name: "Home Assistant", status: "planned" },
@@ -192,7 +230,7 @@ export const ROADMAP_STATUS_LABEL: Record<RoadmapStatus, string> = {
 };
 
 export const HOMELAB_FOOTER_LINE =
-  "Config lives in a private repository. Happy to walk through it in an interview.";
+  "Config lives in a private repository. Happy to walk through the architecture in an interview.";
 
 export const HOMELAB_CARD = {
   title: "Homelab1",
